@@ -1,6 +1,9 @@
-import './App.css';
+const API_URL = import.meta.env.VITE_APP_BACKEND_URL;
+import axios from 'axios';
 import BoardList from './components/BoardList.jsx';
+import NewBoardForm from './components/NewBoardForm.jsx';
 import { useState, useEffect } from 'react';
+import './App.css';
 
 const BOARDS = [
   { id: 1, title: 'Board 1', owner: 'Me' },
@@ -14,6 +17,8 @@ const App = () => {
     BOARDS.map((board, index) => ({ ...board, selected: index === 0 })),
   );
 
+  const [errorMessage, setErrorMessage] = useState('');
+
   const handleBoardSelected = (id) => {
     setBoards((currentBoards) =>
       currentBoards.map((board) => ({
@@ -21,6 +26,39 @@ const App = () => {
         selected: board.id === id,
       })),
     );
+  };
+
+  const handleNewBoard = (data) => {
+    createNewBoardAPI(data)
+      .then((newBoard) => {
+        setBoards((boardData) => [...boardData, newBoard]);
+      })
+      .catch((error) => {
+        console.log(error);
+        setErrorMessage(
+          <section>
+            {error.response?.data?.details ?? 'Could not create board'}
+          </section>,
+        );
+      });
+  };
+
+  const createNewBoardAPI = (data) => {
+    return axios
+      .post(`{API_URL}/boards`, { description: '', ...data })
+      .then((result) => {
+        return convertFromAPI(result.data);
+      });
+  };
+
+  const convertFromAPI = (apiBoard) => {
+    const newBoard = {
+      ...apiBoard,
+      id: apiBoard.board_id ? apiBoard.board_id : null,
+      title: apiBoard.title ? apiBoard.title : 'Unknown',
+      owner: apiBoard.owner ? apiBoard.owner : 'Unknown',
+    };
+    return newBoard;
   };
 
   // API call - Get all boards
@@ -48,34 +86,12 @@ const App = () => {
               boards={boards}
               onBoardSelected={handleBoardSelected}
             ></BoardList>
-            {/* <NewBoardForm onNewBoard={handleNewBoard} /> */}
           </nav>
 
           <span className="sidebar-plus" aria-hidden="true">
             Add new board
           </span>
-
-          <form className="create-board-form guide-target">
-            <label>
-              <span className="sr-only">Board title</span>
-              <input
-                // value={boardTitle}
-                // onChange={(event) => setBoardTitle(event.target.value)}
-                placeholder="Title"
-              />
-            </label>
-            <label>
-              <span className="sr-only">Board owner</span>
-              <input
-                // value={boardOwner}
-                // onChange={(event) => setBoardOwner(event.target.value)}
-                placeholder="Owner"
-              />
-            </label>
-            <button className="small-action" type="submit">
-              Create
-            </button>
-          </form>
+          <NewBoardForm onNewBoard={handleNewBoard} />
         </aside>
 
         <section className="board-content">
@@ -86,14 +102,14 @@ const App = () => {
           </div>
 
           <div className="card-grid">
-            <span class="inspiration-card">
-              <p class="card-title">Card</p>
+            <span className="inspiration-card">
+              <p className="card-title">Card</p>
             </span>
-            <span class="inspiration-card">
-              <p class="card-title">Card</p>
+            <span className="inspiration-card">
+              <p className="card-title">Card</p>
             </span>
-            <span class="inspiration-card">
-              <p class="card-title">Card</p>
+            <span className="inspiration-card">
+              <p className="card-title">Card</p>
             </span>
 
             <button
