@@ -23,6 +23,20 @@ const App = () => {
     );
   };
 
+  // API call - Get all boards
+  useEffect(() => {
+    axios
+      .get(API_URL)
+      .then((response) => {
+        console.log(response);
+        setBoards(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+        setErrorMessage(<section>{error.response.data.message}</section>);
+      });
+  }, []);
+
   return (
     <div id="App" className="inspiration-app">
       <header className="page-header">GET inspired</header>
