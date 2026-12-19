@@ -228,6 +228,9 @@
 .board-list {
   display: grid;
   gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .board-button {

@@ -17,6 +17,7 @@ const App = () => {
     BOARDS.map((board, index) => ({ ...board, selected: index === 0 })),
   );
 
+  const [isNewBoardFormVisible, setIsNewBoardFormVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
   const handleBoardSelected = (id) => {
@@ -26,6 +27,10 @@ const App = () => {
         selected: board.id === id,
       })),
     );
+  };
+
+  const handleToggleBoard = () => {
+    setIsNewBoardFormVisible((visible) => !visible);
   };
 
   const handleNewBoard = (data) => {
@@ -87,11 +92,17 @@ const App = () => {
               onBoardSelected={handleBoardSelected}
             ></BoardList>
           </nav>
-
-          <span className="sidebar-plus" aria-hidden="true">
+          <button
+            type="button"
+            className="sidebar-plus"
+            aria-hidden="true"
+            onClick={handleToggleBoard}
+          >
             Add new board
-          </span>
-          <NewBoardForm onNewBoard={handleNewBoard} />
+          </button>
+          {isNewBoardFormVisible && (
+            <NewBoardForm onNewBoard={handleNewBoard} />
+          )}
         </aside>
 
         <section className="board-content">
