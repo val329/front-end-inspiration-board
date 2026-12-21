@@ -1,122 +1,144 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+const API_URL = import.meta.env.VITE_APP_BACKEND_URL;
+import axios from 'axios';
+import BoardList from './components/BoardList.jsx';
+import NewBoardForm from './components/NewBoardForm.jsx';
+import { useState, useEffect } from 'react';
+import './App.css';
 
-function App() {
-  const [count, setCount] = useState(0)
+const BOARDS = [
+  { id: 1, title: 'Board 1', owner: 'Me' },
+  { id: 2, title: 'Board 2', owner: 'Me' },
+  { id: 3, title: 'Board 3', owner: 'Me' },
+  { id: 4, title: 'Board 4', owner: 'Me' },
+];
+
+const App = () => {
+  const [boards, setBoards] = useState(() =>
+    BOARDS.map((board, index) => ({ ...board, selected: index === 0 })),
+  );
+
+  const [isNewBoardFormVisible, setIsNewBoardFormVisible] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const handleBoardSelected = (id) => {
+    setBoards((currentBoards) =>
+      currentBoards.map((board) => ({
+        ...board,
+        selected: board.id === id,
+      })),
+    );
+  };
+
+  const handleToggleBoard = () => {
+    setIsNewBoardFormVisible((visible) => !visible);
+  };
+
+  const handleNewBoard = (data) => {
+    createNewBoardAPI(data)
+      .then((newBoard) => {
+        setBoards((boardData) => [...boardData, newBoard]);
+      })
+      .catch((error) => {
+        console.log(error);
+        setErrorMessage(
+          <section>
+            {error.response?.data?.details ?? 'Could not create board'}
+          </section>,
+        );
+      });
+  };
+
+  const createNewBoardAPI = (data) => {
+    return axios
+      .post(`{API_URL}/boards`, { description: '', ...data })
+      .then((result) => {
+        return convertFromAPI(result.data);
+      });
+  };
+
+  const convertFromAPI = (apiBoard) => {
+    const newBoard = {
+      ...apiBoard,
+      id: apiBoard.board_id ? apiBoard.board_id : null,
+      title: apiBoard.title ? apiBoard.title : 'Unknown',
+      owner: apiBoard.owner ? apiBoard.owner : 'Unknown',
+    };
+    return newBoard;
+  };
+
+  // API call - Get all boards
+  useEffect(() => {
+    axios
+      .get(API_URL)
+      .then((response) => {
+        console.log(response);
+        setBoards(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+        setErrorMessage(<section>{error.response.data.message}</section>);
+      });
+  }, []);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div id="App" className="inspiration-app">
+      <header className="page-header">GET inspired</header>
 
-      <div className="ticks"></div>
+      <main className="workspace">
+        <aside className="sidebar" aria-label="Boards">
+          <nav className="board-list" aria-label="Your boards">
+            <BoardList
+              boards={boards}
+              onBoardSelected={handleBoardSelected}
+            ></BoardList>
+          </nav>
+          <button
+            type="button"
+            className="sidebar-plus"
+            aria-hidden="true"
+            onClick={handleToggleBoard}
+          >
+            Add new board
+          </button>
+          {isNewBoardFormVisible && (
+            <NewBoardForm onNewBoard={handleNewBoard} />
+          )}
+        </aside>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <section className="board-content">
+          <div className="board-toolbar">
+            <button className="toolbar-action" type="button">
+              Add board background
+            </button>
+          </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
-}
+          <div className="card-grid">
+            <span className="inspiration-card">
+              <p className="card-title">Card</p>
+            </span>
+            <span className="inspiration-card">
+              <p className="card-title">Card</p>
+            </span>
+            <span className="inspiration-card">
+              <p className="card-title">Card</p>
+            </span>
 
-export default App
+            <button
+              className="add-card-tile guide-target"
+              type="button"
+              aria-label="Add a card"
+            >
+              +
+            </button>
+
+            <form className="create-card-form guide-target"></form>
+          </div>
+        </section>
+      </main>
+
+      <footer className="page-footer">Ada Developers Academy, 2026</footer>
+    </div>
+  );
+};
+
+export default App;
