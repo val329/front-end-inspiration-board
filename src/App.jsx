@@ -5,17 +5,19 @@ import NewBoardForm from './components/NewBoardForm.jsx';
 import { useState, useEffect } from 'react';
 import './App.css';
 
-const BOARDS = [
-  { id: 1, title: 'Board 1', owner: 'Me' },
-  { id: 2, title: 'Board 2', owner: 'Me' },
-  { id: 3, title: 'Board 3', owner: 'Me' },
-  { id: 4, title: 'Board 4', owner: 'Me' },
-];
+// const BOARDS = [
+//   { id: 1, title: 'Board 1', owner: 'Me' },
+//   { id: 2, title: 'Board 2', owner: 'Me' },
+//   { id: 3, title: 'Board 3', owner: 'Me' },
+//   { id: 4, title: 'Board 4', owner: 'Me' },
+// ];
 
 const App = () => {
-  const [boards, setBoards] = useState(() =>
-    BOARDS.map((board, index) => ({ ...board, selected: index === 0 })),
-  );
+  // const [boards, setBoards] = useState(() =>
+  //   boards.map((board, index) => ({ ...board, selected: index === 0 })),
+  // );
+
+  const [boards, setBoards] = useState([]);
 
   const [isNewBoardFormVisible, setIsNewBoardFormVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -50,7 +52,7 @@ const App = () => {
 
   const createNewBoardAPI = (data) => {
     return axios
-      .post(`{API_URL}/boards`, { description: '', ...data })
+      .post(`${API_URL}/boards`, { description: '', ...data })
       .then((result) => {
         return convertFromAPI(result.data);
       });
@@ -69,10 +71,10 @@ const App = () => {
   // API call - Get all boards
   useEffect(() => {
     axios
-      .get(API_URL)
+      .get(`${API_URL}/boards`)
       .then((response) => {
         console.log(response);
-        setBoards(response.data);
+        setBoards(response.data.map(convertFromAPI));
       })
       .catch((error) => {
         console.log(error);
