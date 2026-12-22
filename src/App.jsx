@@ -1,11 +1,14 @@
 import BoardList from './components/BoardList.jsx';
 import NewBoardForm from './components/NewBoardForm.jsx';
+import CardList from './components/CardList.jsx';
 import { useState, useEffect } from 'react';
 import { getBoards, createBoard } from './services/boardService.js';
+import { getCards } from './services/cardService.js';
 import './App.css';
 
 const App = () => {
   const [boards, setBoards] = useState([]);
+  const [cards, setCards] = useState([]);
   const [isNewBoardFormVisible, setIsNewBoardFormVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -16,6 +19,17 @@ const App = () => {
         selected: board.id === id,
       })),
     );
+    getCards(id)
+      .then(({ data }) => setCards(data))
+      .catch((error) => {
+        console.error(error);
+        setCards([]);
+        setErrorMessage(
+          <section>
+            {error.response?.data?.message ?? 'Could not load cards'}
+          </section>,
+        );
+      });
   };
 
   const handleBoardVisibility = () => {
@@ -79,16 +93,7 @@ const App = () => {
           </div>
 
           <div className="card-grid">
-            <span className="inspiration-card">
-              <p className="card-title">Card</p>
-            </span>
-            <span className="inspiration-card">
-              <p className="card-title">Card</p>
-            </span>
-            <span className="inspiration-card">
-              <p className="card-title">Card</p>
-            </span>
-
+            <CardList cards={cards}></CardList>
             <button
               className="add-card-tile guide-target"
               type="button"
