@@ -1,10 +1,12 @@
 import BoardList from './components/BoardList.jsx';
 import NewBoardForm from './components/NewBoardForm.jsx';
+import NewCardForm from './components/NewCardForm.jsx';
 import CardList from './components/CardList.jsx';
 import { useState, useEffect } from 'react';
 import { getBoards, createBoard } from './services/boardService.js';
 import { getCards } from './services/cardService.js';
 import './App.css';
+import backgroundImg from '../public/background.jpg';
 
 const App = () => {
   const [boards, setBoards] = useState([]);
@@ -51,6 +53,14 @@ const App = () => {
       });
   };
 
+  const uploadImageStyle = {
+    width: '100%',
+    // height: '400px',
+    backgroundImage: `url(${backgroundImg})`,
+  };
+
+  const handleUploadImage = (id) => {};
+
   useEffect(() => {
     getBoards()
       .then(setBoards)
@@ -85,11 +95,25 @@ const App = () => {
           )}
         </aside>
 
-        <section className="board-content">
+        <section className="board-content" style={uploadImageStyle}>
           <div className="board-toolbar">
-            <button className="toolbar-action" type="button">
+            <button
+              className="toolbar-action"
+              type="button"
+              onClick={() => uploadImage(board.id)}
+            >
               Add board background
             </button>
+            {/* Input element to select an image file */}
+            {/* <input
+              type="file"
+              name="myImage"
+              // Event handler to capture file selection and update the state
+              onChange={(event) => {
+                console.log(event.target.files[0]); // Log the selected file
+                setSelectedImage(event.target.files[0]); // Update the state with the selected file
+              }}
+            /> */}
           </div>
 
           <div className="card-grid">
@@ -101,6 +125,7 @@ const App = () => {
             >
               +
             </button>
+            <NewCardForm></NewCardForm>
 
             <form className="create-card-form guide-target"></form>
           </div>
