@@ -10,6 +10,7 @@ const BoardList = ({ boards, selectedBoardId, onBoardSelected }) => {
           board_id={board.id}
           title={board.title}
           owner={board.owner}
+          image_key={board.image}
           selected={board.id === selectedBoardId}
           onBoardSelected={onBoardSelected}
         />
