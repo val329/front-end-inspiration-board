@@ -4,15 +4,27 @@ import NewCardForm from './components/NewCardForm.jsx';
 import CardList from './components/CardList.jsx';
 import { useState, useEffect } from 'react';
 import { getBoards, createBoard } from './services/boardService.js';
-import { getCards } from './services/cardService.js';
+import {
+  getCards,
+  createCard,
+  likeCard,
+  deleteCard,
+} from './services/cardService.js';
+import SortDropdown from './components/SortDropdown.jsx';
+import sortCards from './utils/sortCards.js';
+
 import './App.css';
 import backgroundImg from '../public/background.jpg';
 
 const App = () => {
   const [boards, setBoards] = useState([]);
   const [cards, setCards] = useState([]);
+  const [selectedBoardId, setSelectedBoardId] = useState(null);
   const [isNewBoardFormVisible, setIsNewBoardFormVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  // Store the current sorting option
+  const [sortBy, setSortBy] = useState('most-liked');
 
   const handleBoardSelected = (id) => {
     setSelectedBoardId(id);
@@ -37,6 +49,65 @@ const App = () => {
       });
   };
 
+  // Create a new card
+  const handleNewCard = (message) => {
+    if (selectedBoardId === null) {
+      return;
+    }
+    createCard(selectedBoardId, message)
+      .then((newCard) => {
+        setCards((cardData) => [...cardData, newCard]);
+      })
+      .catch((error) => {
+        console.log(error);
+        setErrorMessage(
+          <section>
+            {error.response?.data?.details ?? 'Could not create board'}
+          </section>,
+        );
+      });
+  };
+
+  // Add one like to a card
+  const handleLike = (cardId) => {
+    likeCard(cardId)
+      .then(() => {
+        setCards((currentCards) =>
+          currentCards.map((card) =>
+            card.id === cardId
+              ? { ...card, likes_count: card.likes_count + 1 }
+              : card,
+          ),
+        );
+      })
+      .catch((error) => {
+        console.log(error);
+        setErrorMessage(
+          <section>
+            {error.response?.data?.details ?? 'Could not like a card'}
+          </section>,
+        );
+      });
+  };
+
+  // Delete a card
+  const handleDeleteCard = (cardId) => {
+    deleteCard(cardId)
+      .then(() => {
+        setCards((currentCards) =>
+          currentCards.filter((card) => card.id !== cardId),
+        );
+      })
+      .catch((error) => {
+        console.log(error);
+        setErrorMessage(
+          <section>
+            {error.response?.data?.details ?? 'Could not delete card'}
+          </section>,
+        );
+      });
+  };
+
   const uploadImageStyle = {
     width: '100%',
     // height: '400px',
@@ -45,6 +116,7 @@ const App = () => {
 
   const handleUploadImage = (id) => {};
 
+  // Load the boards at start
   useEffect(() => {
     getBoards()
       .then(setBoards)
@@ -53,6 +125,19 @@ const App = () => {
         setErrorMessage(<section>{error.response.data.message}</section>);
       });
   }, []);
+
+  // Load cards whenever the selected board changes
+  useEffect(() => {
+    if (selectedBoardId === null) {
+      return;
+    }
+    getCards(selectedBoardId)
+      .then(setCards)
+      .catch((error) => {
+        console.log(error);
+        setErrorMessage(error.response?.data?.error ?? 'Could not load cards.');
+      });
+  }, [selectedBoardId]);
 
   return (
     <div id="App" className="inspiration-app">
@@ -85,7 +170,7 @@ const App = () => {
             <button
               className="toolbar-action"
               type="button"
-              onClick={() => uploadImage(board.id)}
+              // onClick={() => uploadImage(board.id)}
             >
               Add board background
             </button>
@@ -102,7 +187,22 @@ const App = () => {
           </div>
 
           <div className="card-grid">
-            <CardList cards={cards}></CardList>
+            <h2>
+              {boards.find((board) => board.id === selectedBoardId)?.title ??
+                'Select a board'}
+            </h2>
+            <SortDropdown sortBy={sortBy} onSortChange={setSortBy} />
+            <NewCardForm onSubmit={handleNewCard} />
+            <CardList
+              cards={cards}
+              onLike={handleLike}
+              onDelete={handleDeleteCard}
+            ></CardList>
+            {/* <CardList
+              cards={sortedCards}
+              onLike={handleLike}
+              onDelete={handleDelete}
+            /> */}
             <button
               className="add-card-tile guide-target"
               type="button"
@@ -110,8 +210,6 @@ const App = () => {
             >
               +
             </button>
-            <NewCardForm></NewCardForm>
-
             <form className="create-card-form guide-target"></form>
           </div>
         </section>
