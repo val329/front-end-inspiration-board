@@ -14,13 +14,13 @@ import SortDropdown from './components/SortDropdown.jsx';
 import sortCards from './utils/sortCards.js';
 
 import './App.css';
-import backgroundImg from '../public/background.jpg';
 
 const App = () => {
   const [boards, setBoards] = useState([]);
   const [cards, setCards] = useState([]);
   const [selectedBoardId, setSelectedBoardId] = useState(null);
   const [isNewBoardFormVisible, setIsNewBoardFormVisible] = useState(false);
+  const [backgroundImage, setBackgroundImage] = useState();
   const [errorMessage, setErrorMessage] = useState('');
 
   // Store the current sorting option
@@ -109,12 +109,25 @@ const App = () => {
   };
 
   const uploadImageStyle = {
+    backgroundImage: backgroundImage ? `url("${backgroundImage}")` : undefined,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    backgroundRepeat: 'no-repeat',
     width: '100%',
-    // height: '400px',
-    backgroundImage: `url(${backgroundImg})`,
   };
 
-  const handleUploadImage = (id) => {};
+  const [backgroundFile, setBackgroundFile] = useState({});
+  const selectedBackgroundFile = backgroundFile[selectedBoardId];
+
+  const handleBackgroundUpload = (event) => {
+    const file = event.target.files?.[0];
+    if (!file || selectedBoardId === null) return;
+
+    setBackgroundFile((current) => ({
+      ...current,
+      [selectedBoardId]: file,
+    }));
+  };
 
   // Load the boards at start
   useEffect(() => {
@@ -138,6 +151,19 @@ const App = () => {
         setErrorMessage(error.response?.data?.error ?? 'Could not load cards.');
       });
   }, [selectedBoardId]);
+
+  // Load background image for board
+  useEffect(() => {
+    if (!selectedBackgroundFile) {
+      setBackgroundImage('');
+      return;
+    }
+
+    const imageUrl = URL.createObjectURL(selectedBackgroundFile);
+    setBackgroundImage(imageUrl);
+
+    return () => URL.revokeObjectURL(imageUrl);
+  }, [selectedBackgroundFile]);
 
   return (
     <div id="App" className="inspiration-app">
@@ -167,23 +193,12 @@ const App = () => {
 
         <section className="board-content" style={uploadImageStyle}>
           <div className="board-toolbar">
-            <button
-              className="toolbar-action"
-              type="button"
-              // onClick={() => uploadImage(board.id)}
-            >
-              Add board background
-            </button>
-            {/* Input element to select an image file */}
-            {/* <input
+            Add board background
+            <input
               type="file"
-              name="myImage"
-              // Event handler to capture file selection and update the state
-              onChange={(event) => {
-                console.log(event.target.files[0]); // Log the selected file
-                setSelectedImage(event.target.files[0]); // Update the state with the selected file
-              }}
-            /> */}
+              accept="image/*"
+              onChange={handleBackgroundUpload}
+            />
           </div>
 
           <div className="card-grid">
@@ -198,11 +213,6 @@ const App = () => {
               onLike={handleLike}
               onDelete={handleDeleteCard}
             ></CardList>
-            {/* <CardList
-              cards={sortedCards}
-              onLike={handleLike}
-              onDelete={handleDelete}
-            /> */}
             <button
               className="add-card-tile guide-target"
               type="button"
