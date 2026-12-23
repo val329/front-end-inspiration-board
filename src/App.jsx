@@ -15,23 +15,7 @@ const App = () => {
   const [errorMessage, setErrorMessage] = useState('');
 
   const handleBoardSelected = (id) => {
-    setBoards((currentBoards) =>
-      currentBoards.map((board) => ({
-        ...board,
-        selected: board.id === id,
-      })),
-    );
-    getCards(id)
-      .then(({ data }) => setCards(data))
-      .catch((error) => {
-        console.error(error);
-        setCards([]);
-        setErrorMessage(
-          <section>
-            {error.response?.data?.message ?? 'Could not load cards'}
-          </section>,
-        );
-      });
+    setSelectedBoardId(id);
   };
 
   const handleBoardVisibility = () => {
@@ -79,6 +63,7 @@ const App = () => {
           <nav className="board-list" aria-label="Your boards">
             <BoardList
               boards={boards}
+              selectedBoardId={selectedBoardId}
               onBoardSelected={handleBoardSelected}
             ></BoardList>
           </nav>
